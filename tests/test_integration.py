@@ -11,6 +11,8 @@ from xazam import (
     Track,
 )
 
+pytestmark = pytest.mark.live
+
 # Path to a known audio file for live integration tests.
 TEST_AUDIO = os.getenv(
     "PYSHAZAM_TEST_AUDIO",
