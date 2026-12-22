@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3a4](https://github.com/LeMetadatarr/xazam/tree/0.1.3a4) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a3...0.1.3a4)
+
+**Merged pull requests:**
+
+- ci: run the release-label workflow on pull\_request [\#10](https://github.com/LeMetadatarr/xazam/pull/10) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a3](https://github.com/LeMetadatarr/xazam/tree/0.1.3a3) (2026-08-03)
 
 [Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a2...0.1.3a3)
