@@ -33,5 +33,8 @@ include-package-data = true
 [tool.setuptools.packages.find]
 include = ["xazam*"]
 
+[tool.pytest.ini_options]
+markers = ["live: hits shazam.com (network required)"]
+
 [tool.setuptools.dynamic]
 version = {attr = "xazam.version.__version__"}
