@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "A modular, async Python client for the Shazam API"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     {name = "TigreGotico"},
 ]
@@ -34,6 +34,8 @@ include-package-data = true
 include = ["xazam*"]
 
 [tool.pytest.ini_options]
+# Live tests are off by default. Run them with: pytest -m live
+addopts = "-m 'not live'"
 markers = ["live: hits shazam.com (network required)"]
 
 [tool.setuptools.dynamic]
