@@ -22,22 +22,12 @@ rank,title,subtitle,track_id
 
 ### 1.2 Artist Catalog Snapshots
 
-**Source:** `GET /services/amapi/v1/catalog/{country}/search?types=artists`  
-**Content:** Artist name, genres, artwork URLs, Apple Music URLs, album relationships.  
-**Update frequency:** On-demand or batch-crawled periodically.
-
-**Schema (JSONL)**
-
-```json
-{"artist_id": "3996865", "name": "Metallica", "genres": ["Metal"], "url": "https://music.apple.com/gb/artist/metallica/3996865", "albums": ["1571968136", "1440845417"]}
-```
-
-**Suitability for publication:** **Medium-High.** Metadata is factual and publicly listed on Apple Music / Shazam. Artwork URLs are hotlinks to Apple CDN; redistributing the actual image files would violate Apple terms, but the JSON metadata itself is low risk.
+Not available: Shazam refuses its artist catalog.
 
 ### 1.3 Track Metadata Corpus
 
 **Source:** `GET /discovery/v5/.../web/-/track/{track_id}` + recognition responses  
-**Content:** Track title, artist, Apple Music / Spotify links, lyrics sections, related videos, genre tags.  
+**Content:** Track title, artist, Apple Music / Spotify links, album, label, release year, genre tags.  
 **Update frequency:** On-demand ( triggered by recognition hits or batch list).
 
 **Schema (JSONL)**
@@ -61,7 +51,6 @@ rank,title,subtitle,track_id
 | Dataset | Publish? | Notes |
 |---------|----------|-------|
 | Chart Rankings Time Series | **Yes** | Public factual data; useful for trend analysis. |
-| Artist Catalog Snapshots | **Yes** | Metadata only; filter out Apple CDN artwork if paranoid. |
 | Track Metadata Corpus | **Yes, curated** | Factual metadata; avoid mirroring full lyrics or long prose. |
 | Signature Mappings | **No** | Proprietary; internal use only. |
 
