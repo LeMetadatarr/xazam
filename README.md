@@ -43,6 +43,8 @@ async def main():
 asyncio.run(main())
 ```
 
+`identify()` raises `xazam.AudioError`, a `ValueError`, for bytes that are not audio that can be read.
+
 ### Fetch extra track metadata
 
 After identification, query the track detail endpoint for the album, label and
