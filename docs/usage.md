@@ -18,7 +18,7 @@ if result.matched:
     print(track.title, track.artist, track.cover_art, track.apple_music_url, track.spotify_uri)
 ```
 
-`identify()` returns a `RecognitionResult`. It is not matched when Shazam finds nothing, or when no fingerprint can be made from the audio. `identify_track()` returns the JSON of Shazam as a `dict`. Without a fingerprint, it returns `{"error": ...}`.
+`identify()` returns a `RecognitionResult`. It is not matched when Shazam finds nothing. Bytes that `shazamio_core` cannot read as audio raise `shazamio_core.SignatureError`, from `identify()` and `identify_track()`. `identify_track()` returns the JSON of Shazam as a `dict`, or `{"error": ...}` when the fingerprint is empty.
 
 ## Read a track
 
@@ -30,7 +30,7 @@ print(track.related_videos)
 
 ## Errors
 
-A status other than 200 raises `aiohttp.ClientResponseError`. An unknown track id gives 204. xazam does not repeat a request.
+A status other than 200 raises `aiohttp.ClientResponseError`. An unknown track id gives 204. xazam does not repeat a request. Audio that cannot be read raises `shazamio_core.SignatureError`.
 
 ```py
 from aiohttp import ClientResponseError
@@ -49,7 +49,7 @@ except ClientResponseError as error:
 ShazamTransport(language="en-US", endpoint_country="GB")
 ```
 
-`language` goes into the request address and into `Accept-Language`. `endpoint_country` goes into the address.
+`language` goes into the request address and into `Accept-Language`. `endpoint_country` goes into the address. `await transport.get_text(url, headers)` reads any address with the same session and returns the text.
 
 ## Artist data
 

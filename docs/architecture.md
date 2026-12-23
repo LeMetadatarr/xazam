@@ -25,7 +25,7 @@ The connection opens on `async with`, or with the first request.
 
 ## Tests
 
-`tests/test_offline.py` uses made-up replies. `tests/test_integration.py` has the marker `live` and calls Shazam. Its audio file comes from `PYSHAZAM_TEST_AUDIO`, and a test that needs a missing file is skipped.
+`tests/test_offline.py` uses saved and made-up replies. `tests/test_integration.py` has the marker `live` and calls Shazam. Its audio file comes from `PYSHAZAM_TEST_AUDIO`, and a test that needs a missing file is skipped.
 
 ---
 [← Prev](api.md) · [Home](index.md)
