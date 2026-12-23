@@ -170,3 +170,18 @@ def test_import_leaves_the_root_logger_alone():
     code = "import logging, xazam; print(len(logging.getLogger().handlers), logging.getLogger().level)"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
     assert out.split() == ["0", str(30)]
+
+
+@pytest.mark.parametrize("data", [b"", b"not audio"])
+def test_bytes_that_are_no_audio_raise_an_audio_error(data):
+    import asyncio
+
+    from shazamio_core import SignatureError
+
+    from xazam import AudioError
+
+    client = ShazamClient(FakeTransport({}))
+    with pytest.raises(AudioError) as caught:
+        asyncio.run(client.identify(data))
+    assert isinstance(caught.value, SignatureError) and isinstance(caught.value, ValueError)
+    assert str(caught.value) == str(caught.value.__cause__)

@@ -2,8 +2,9 @@ import time
 import uuid
 from io import BytesIO
 
-from shazamio_core import Recognizer, Signature
+from shazamio_core import Recognizer, Signature, SignatureError
 
+from .errors import AudioError
 from .transport import ShazamTransport, Device
 from .models import Track, RecognitionResult
 
@@ -22,10 +23,16 @@ class ShazamClient:
 
         This is the lowest-level method; see :meth:`identify` for a typed
         wrapper.
+
+        Raises:
+            AudioError: the bytes are not audio that can be read.
         """
-        signature: Signature = await self.core_recognizer.recognize_bytes(
-            value=audio_data
-        )
+        try:
+            signature: Signature = await self.core_recognizer.recognize_bytes(
+                value=audio_data
+            )
+        except SignatureError as exc:
+            raise AudioError(str(exc)) from exc
 
         if not signature or not signature.signature.uri:
             return {"error": "Could not generate signature from audio data"}
