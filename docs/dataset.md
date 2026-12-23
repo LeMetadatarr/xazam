@@ -26,7 +26,7 @@ Not available: Shazam refuses its artist catalog.
 
 ### 1.3 Track Metadata Corpus
 
-**Source:** `GET /discovery/v5/.../web/-/track/{track_id}` + recognition responses  
+**Source:** `GET /discovery/v5/.../iphone/-/track/{track_id}` + recognition responses  
 **Content:** Track title, artist, Apple Music / Spotify links, album, label, release year, genre tags.  
 **Update frequency:** On-demand ( triggered by recognition hits or batch list).
 

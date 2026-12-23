@@ -75,7 +75,7 @@ an environment variable:
 
 ```bash
 export PYSHAZAM_TEST_AUDIO="/path/to/track.mp3"
-pytest tests/test_integration.py -v
+pytest tests/test_integration.py -m live -v
 ```
 
 ## Architecture
