@@ -14,22 +14,6 @@ Matched: Nothing Else Matters — Metallica
 Confidence: 4 match(es)
 ```
 
-## artist_scrape.py
-
-Resolve artist metadata from a Shazam ID.
-
-```bash
-python artist_scrape.py 3996865
-```
-
-Output:
-```
-Name:   Metallica
-Genres: Metal
-URL:    https://music.apple.com/gb/artist/metallica/3996865
-Albums: 25 (first ID: 1571968136)
-```
-
 ## batch_identify.py
 
 Batch-process every audio file in a directory.

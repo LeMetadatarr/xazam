@@ -1,121 +1,88 @@
 # xazam
+<!-- agent-hint
+covers: what the package does, install, one example, links
+source: xazam/client.py, xazam/transport.py, xazam/scraper.py, pyproject.toml
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: docs/index.md
+-->
 
-A modular, async Python client for the Shazam API, built on top of `shazamio_core` for robust audio fingerprinting.
-
-## Features
-
-- **Track identification** — send audio bytes and get back track metadata.
-- **Artist metadata scraping** — resolve artist pages and query the Apple Music catalog proxy.
-- **Modular transport** — `ShazamTransport` handles headers and sessions; `ShazamClient` and `ShazamScraper` build on top of it.
+xazam is an async Python client for Shazam. It identifies a piece of audio and reads the data of a track. It needs no account or key. `shazamio_core` makes the audio fingerprint.
 
 ## Install
 
+Python 3.11 or later.
+
 ```bash
-pip install -e .
-# or with dev dependencies
-pip install -e ".[dev]"
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow "xazam>=0.1.4a1"
 ```
 
-## Quick start
+## Identify a file
 
-### Identify a track (typed API — recommended)
+This code sends the fingerprint of your file to Shazam.
 
-```python
+```py
 import asyncio
 from xazam import ShazamClient, ShazamTransport
 
 async def main():
     with open("song.mp3", "rb") as f:
         audio = f.read()
-
     async with ShazamTransport() as transport:
-        client = ShazamClient(transport)
-        result = await client.identify(audio)
-
+        result = await ShazamClient(transport).identify(audio)
     if result.matched:
-        track = result.track
-        print(f"{track.title} — {track.subtitle}")
-        print(f"Cover art: {track.cover_art}")
-        print(f"Apple Music: {track.apple_music_url}")
-        print(f"Spotify: {track.spotify_uri}")
-        print(f"Lyrics: {track.lyrics[:200]}...")
-    else:
-        print("No match")
+        print(result.track.title, "-", result.track.artist)
 
 asyncio.run(main())
 ```
 
-### Fetch extra track metadata
+## Without the network
 
-After identification, query the track detail endpoint for lyrics, related
-videos, and extended metadata:
-
-```python
-    extra = await client.get_track_info(track.key)
-    print(extra.metadata_table)   # {'Album': '…', 'Released': '…', 'Label': '…'}
-    print(extra.related_videos)    # ['https://youtube.com/watch?v=…', ...]
-```
-
-### Identify a track (legacy raw-dict API)
-
-`identify_track()` still returns the raw Shazam JSON for backwards
-compatibility:
-
-```python
-    result = await client.identify_track(audio)
-    print(result["track"]["title"], "—", result["track"]["subtitle"])
-```
-
-### Scrape artist metadata
+A transport of its own can answer with made-up data.
 
 ```python
 import asyncio
-from xazam import ShazamScraper, ShazamTransport
+from xazam import ShazamClient, ShazamTransport
+
+
+class MadeUp(ShazamTransport):
+    async def request(self, method, url, headers, **kwargs):
+        return {"key": "1", "title": "Made Up Song", "subtitle": "Nobody",
+                "sections": [{"type": "SONG", "metadata": [{"title": "Album", "text": "Made Up Album"}]}]}
+
 
 async def main():
-    async with ShazamTransport() as transport:
-        scraper = ShazamScraper(transport)
-        data = await scraper.get_artist_metadata("3996865")
+    async with MadeUp() as transport:
+        track = await ShazamClient(transport).get_track_info("1")
+    print(track.title, "/", track.artist)
+    print(track.metadata_table)
 
-    artist = data["results"]["artists"]["data"][0]
-    print(artist["attributes"]["name"])
 
 asyncio.run(main())
 ```
 
-## CLI
-
-```bash
-# Identify a file
-python -m xazam_cli identify --file song.mp3
-
-# Scrape artist metadata
-python -m xazam_cli scrape --artist-id 3996865
+```text
+Made Up Song / Nobody
+{'Album': 'Made Up Album'}
 ```
 
-## Tests
+## Documentation
 
-Live integration tests hit the real Shazam API. Set a custom audio file via the environment:
+| Page | Content |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order |
+| [Usage](docs/usage.md) | Calls, errors, settings, models |
+| [Requests](docs/api.md) | What goes to Shazam and what comes back |
+| [Architecture](docs/architecture.md) | Modules and data flow |
 
-```bash
-export SHAZAMPY_TEST_AUDIO="/path/to/track.mp3"
-pytest tests/test_integration.py -v
-```
+[Examples](examples/README.md) has scripts for one file and for a folder. [shazam2mqtt](https://github.com/TigreGotico/shazam2mqtt) publishes results to MQTT.
 
-## Architecture
+## Terms
 
-| Module | Purpose |
-|--------|---------|
-| `client.py` | `ShazamClient` — high-level track identification |
-| `scraper.py` | `ShazamScraper` — artist name resolution + catalog search |
-| `transport.py` | `ShazamTransport` — aiohttp sessions, headers, request helpers |
-| `models.py` | `Track`, `Artist` dataclasses |
+You are responsible for the terms of Shazam.
 
-## Status
+## Licence
 
-- ✅ Artist metadata scraping (405 resolved via dedicated web-page session)
-- ✅ Track identification (matches returned correctly via `shazamio_core` fingerprinting)
-
-## License
-
-MIT
+MIT.

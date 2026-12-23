@@ -1,12 +1,60 @@
 # Changelog
 
-## [0.1.2a2](https://github.com/TigreGotico/pyshazam/tree/0.1.2a2) (2026-06-02)
+## [0.1.5a1](https://github.com/LeMetadatarr/xazam/tree/0.1.5a1) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/pyshazam/compare/0.1.2a1...0.1.2a2)
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.4a2...0.1.5a1)
 
-## [0.1.2a1](https://github.com/TigreGotico/pyshazam/tree/0.1.2a1) (2026-06-02)
+**Merged pull requests:**
 
-[Full Changelog](https://github.com/TigreGotico/pyshazam/compare/0.1.1...0.1.2a1)
+- fix: raise AudioError for bytes that are no audio [\#20](https://github.com/LeMetadatarr/xazam/pull/20) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.4a2](https://github.com/LeMetadatarr/xazam/tree/0.1.4a2) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.4a1...0.1.4a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#18](https://github.com/LeMetadatarr/xazam/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.4a1](https://github.com/LeMetadatarr/xazam/tree/0.1.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a4...0.1.4a1)
+
+**Merged pull requests:**
+
+- fix: repair the Shazam calls, leave logging alone, require Python 3.11 [\#16](https://github.com/LeMetadatarr/xazam/pull/16) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.3a4](https://github.com/LeMetadatarr/xazam/tree/0.1.3a4) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a3...0.1.3a4)
+
+**Merged pull requests:**
+
+- ci: run the release-label workflow on pull\_request [\#10](https://github.com/LeMetadatarr/xazam/pull/10) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.3a3](https://github.com/LeMetadatarr/xazam/tree/0.1.3a3) (2026-08-03)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a2...0.1.3a3)
+
+**Merged pull requests:**
+
+- ci: grant conventional-label workflow write permissions [\#9](https://github.com/LeMetadatarr/xazam/pull/9) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.1.3a2](https://github.com/LeMetadatarr/xazam/tree/0.1.3a2) (2026-08-02)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a1...0.1.3a2)
+
+**Merged pull requests:**
+
+- docs: QA pass — accuracy, org-move URLs, related projects [\#8](https://github.com/LeMetadatarr/xazam/pull/8) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.1.3a1](https://github.com/LeMetadatarr/xazam/tree/0.1.3a1) (2026-07-30)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.2...0.1.3a1)
+
+**Merged pull requests:**
+
+- docs: rewrite README in Simplified Technical English [\#6](https://github.com/LeMetadatarr/xazam/pull/6) ([JarbasAl](https://github.com/JarbasAl))
 
 
 

@@ -12,5 +12,6 @@ jobs:
       python_version: '3.11'
       coverage_source: 'xazam'
       test_path: 'tests/'
+      pytest_args: "-m 'not live'"
       install_extras: 'dev'
       min_coverage: 0
