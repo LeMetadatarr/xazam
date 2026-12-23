@@ -1,152 +1,75 @@
-# Usage Guide
+# Usage
+<!-- agent-hint
+covers: identify, get_track_info, errors, transport settings, models, artist data
+source: xazam/client.py, xazam/transport.py, xazam/models.py, xazam/scraper.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: api.md
+-->
 
-## Installation
+All calls are `async`. Use `ShazamTransport` with `async with`: it closes the connection at the end. Without `async with`, call `await transport.session.close()` yourself.
 
-```bash
-# From source
-pip install -e .
+## Identify audio
 
-# With test dependencies
-pip install -e ".[dev]"
-```
-
-Dependencies: `aiohttp`, `shazamio_core`.
-
-## Identify a Track
-
-### Typed API (recommended)
-
-`ShazamClient.identify()` returns a typed `RecognitionResult` with rich
-models, so you no longer need to drill into raw dicts.
-
-```python
-import asyncio
-from xazam import ShazamClient, ShazamTransport
-
-async def main():
-    with open("song.mp3", "rb") as f:
-        audio = f.read()
-
-    async with ShazamTransport() as transport:
-        client = ShazamClient(transport)
-        result = await client.identify(audio)
-
-    if not result.matched:
-        print("No match found.")
-        return
-
+```py
+result = await client.identify(audio_bytes)
+if result.matched:
     track = result.track
-    print(f"Title:   {track.title}")
-    print(f"Artist:  {track.subtitle}")
-    print(f"Key:     {track.key}")
-    print(f"Matches: {track.confidence}")
-    print(f"Cover:   {track.cover_art}")          # highest-quality image
-    print(f"Apple:   {track.apple_music_url}")
-    print(f"Spotify: {track.spotify_uri}")
-    print(f"Deezer:  {track.deezer_uri}")
-    print(f"Shazam:  {track.url}")
-    print(f"Share:   {track.share.text}")
-
-    # Flat metadata from the SONG section
-    for key, value in track.metadata_table.items():
-        print(f"  {key}: {value}")
-
-asyncio.run(main())
+    print(track.title, track.artist, track.cover_art, track.apple_music_url, track.spotify_uri)
 ```
 
-### Legacy raw-dict API
+`identify()` returns a `RecognitionResult`. It is not matched when Shazam finds nothing. Bytes that `shazamio_core` cannot read as audio raise `xazam.AudioError`, from `identify()` and `identify_track()`. `identify_track()` returns the JSON of Shazam as a `dict`, or `{"error": ...}` when the fingerprint is empty.
 
-`identify_track()` is still available for backwards compatibility:
+## Read a track
 
-```python
-    result = await client.identify_track(audio)
-    matches = result.get("matches", [])
-    if matches:
-        track = result["track"]
-        print(f"Matched: {track['title']} — {track['subtitle']}")
+```py
+track = await client.get_track_info(result.track.key)
+print(track.metadata_table)
+print(track.related_videos)
 ```
 
-## Fetch Extra Track Info
+## Errors
 
-The discovery endpoint returns the match. A separate track-info endpoint returns
-the album, label and release year. Use `get_track_info()` after
-identification:
+A status other than 200 raises `aiohttp.ClientResponseError`. An unknown track id gives 204. xazam does not repeat a request. Audio that cannot be read raises `xazam.AudioError`, which is a `ValueError` and also a `shazamio_core.SignatureError`.
 
-```python
-    rec = await client.identify(audio)
-    if rec.track:
-        extra = await client.get_track_info(rec.track.key)
-        print("Sections:", [s.type for s in extra.sections])
-        print(extra.metadata_table)
-```
-
-## Artist Metadata
-
-Shazam refuses its artist catalog with `405`. `ShazamScraper.get_artist_metadata()`
-raises `NotImplementedError` and sends no request.
-
-## Configuration
-
-`ShazamTransport` accepts two optional settings:
-
-```python
-transport = ShazamTransport(
-    language="en-US",        # Accept-Language header
-    endpoint_country="GB"    # Country segment in catalog URLs
-)
-```
-
-These control the catalog edition and language tags returned by Shazam.
-
-## Error Handling
-
-Every status that is not `200` raises `aiohttp.ClientResponseError`. An unknown
-track id gives `204`. Wrap calls appropriately:
-
-```python
+```py
 from aiohttp import ClientResponseError
 
 try:
-    result = await client.identify(audio)
-except ClientResponseError as exc:
-    if exc.status == 405:
-        print("Blocked by Shazam (wrong headers)")
-    elif exc.status == 429:
-        print("Rate limited")
-    else:
+    result = await client.identify(audio_bytes)
+except ClientResponseError as error:
+    if error.status != 429:
         raise
+    print("Shazam limits the requests")
 ```
 
-## Context Manager Usage
+## Settings
 
-`ShazamTransport` is an async context manager and will close its `aiohttp.ClientSession` on exit. If you use it without `async with`, remember to call `await transport.session.close()` manually.
-
-## Live integration tests
-
-The repository includes live tests that hit the real API:
-
-```bash
-export PYSHAZAM_TEST_AUDIO="/path/to/track.mp3"
-pytest tests/test_integration.py -m live -v
+```py
+ShazamTransport(language="en-US", endpoint_country="GB")
 ```
 
-If `PYSHAZAM_TEST_AUDIO` is not set, the test uses a default path. The test is skipped if the file does not exist.
+`language` goes into the request address and into `Accept-Language`. `endpoint_country` goes into the address. `await transport.get_text(url, headers)` reads any address with the same session and returns the text.
 
-## Model Reference
+## Artist data
 
-| Class | What it holds |
-|-------|---------------|
-| `RecognitionResult` | Top-level response: `track`, `matched`, `timezone`, `timestamp` |
-| `Track` | Rich track record: `title`, `subtitle`, `images`, `hub`, `share`, `sections`, `matches`, `confidence` |
-| `TrackImage` | `coverart`, `coverarthq`, `background` |
-| `TrackHub` | `displayname`, `apple_music_uri`, `providers` list |
-| `HubProvider` | `type` (SPOTIFY, DEEZER…), `caption`, `uri` |
+Shazam refuses its artist catalog. `ShazamScraper.get_artist_metadata()` raises `NotImplementedError` and sends no request.
+
+## Models
+
+| Class | Content |
+| :--- | :--- |
+| `RecognitionResult` | `track`, `matched`, `location`, `timezone`, `timestamp`, `tagid` |
+| `Track` | `key`, `title`, `subtitle`, `url`, `genres`, `images`, `share`, `hub`, `sections`, `matches`, `confidence` |
+| `TrackImage` | `coverart`, `coverarthq`, `background`, `joecolor` |
 | `TrackShare` | `subject`, `text`, `href`, `image`, `twitter`, `html` |
-| `TrackSection` | `type` (SONG, LYRICS, VIDEO, RELATED), `text`, `metadata`, `metapages`, `youtubeurl` |
+| `TrackHub` | `type`, `displayname`, `image`, `explicit`, `providers`, `apple_music_uri`, `apple_music_id` |
+| `HubProvider` | `type`, `caption`, `uri` |
+| `TrackSection` | `type`, `text`, `tabname`, `metadata`, `metapages`, `youtubeurl` |
+| `SectionMetaPage` | `image`, `caption` |
 | `TrackMatch` | `id`, `offset`, `channel`, `timeskew`, `frequencyskew` |
 
-All models expose `.from_dict(raw)` for manual parsing and are plain
-`@dataclass` objects with sensible defaults.
+`Track` also has `artist`, `cover_art`, `apple_music_url`, `spotify_uri`, `deezer_uri`, `lyrics`, `metadata_table` and `related_videos`. `confidence` is the number of matches. A track from `get_track_info()` has matches only when the reply holds them.
 
 ---
-[Home](README.md) · [API Reference →](api.md)
+[← Prev](index.md) · [Home](index.md) · [Next →](api.md)

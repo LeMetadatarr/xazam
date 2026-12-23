@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4a2](https://github.com/LeMetadatarr/xazam/tree/0.1.4a2) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.4a1...0.1.4a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#18](https://github.com/LeMetadatarr/xazam/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.4a1](https://github.com/LeMetadatarr/xazam/tree/0.1.4a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.3a4...0.1.4a1)
@@ -39,50 +47,6 @@
 **Merged pull requests:**
 
 - docs: rewrite README in Simplified Technical English [\#6](https://github.com/LeMetadatarr/xazam/pull/6) ([JarbasAl](https://github.com/JarbasAl))
-
-## [0.1.2](https://github.com/LeMetadatarr/xazam/tree/0.1.2) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.2a3...0.1.2)
-
-## [0.1.2a3](https://github.com/LeMetadatarr/xazam/tree/0.1.2a3) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.2a2...0.1.2a3)
-
-## [0.1.2a2](https://github.com/LeMetadatarr/xazam/tree/0.1.2a2) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.2a1...0.1.2a2)
-
-**Merged pull requests:**
-
-- Release 0.1.2a2 [\#4](https://github.com/LeMetadatarr/xazam/pull/4) ([github-actions[bot]](https://github.com/apps/github-actions))
-
-## [0.1.2a1](https://github.com/LeMetadatarr/xazam/tree/0.1.2a1) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.1...0.1.2a1)
-
-## [0.1.1](https://github.com/LeMetadatarr/xazam/tree/0.1.1) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.1a4...0.1.1)
-
-## [0.1.1a4](https://github.com/LeMetadatarr/xazam/tree/0.1.1a4) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.1a3...0.1.1a4)
-
-## [0.1.1a3](https://github.com/LeMetadatarr/xazam/tree/0.1.1a3) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.1a2...0.1.1a3)
-
-## [0.1.1a2](https://github.com/LeMetadatarr/xazam/tree/0.1.1a2) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/0.1.1a1...0.1.1a2)
-
-## [0.1.1a1](https://github.com/LeMetadatarr/xazam/tree/0.1.1a1) (2026-06-02)
-
-[Full Changelog](https://github.com/LeMetadatarr/xazam/compare/e2c7a77e1a542fef54eb0fd0aeb660d6a861b817...0.1.1a1)
-
-**Merged pull requests:**
-
-- Configure Renovate [\#1](https://github.com/LeMetadatarr/xazam/pull/1) ([renovate[bot]](https://github.com/apps/renovate))
 
 
 
