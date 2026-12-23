@@ -46,7 +46,6 @@ async def main():
     print(f"Deezer:  {track.deezer_uri}")
     print(f"Shazam:  {track.url}")
     print(f"Share:   {track.share.text}")
-    print(f"Lyrics:  {track.lyrics[:200]}...")
 
     # Flat metadata from the SONG section
     for key, value in track.metadata_table.items():
@@ -69,8 +68,8 @@ asyncio.run(main())
 
 ## Fetch Extra Track Info
 
-The discovery endpoint returns basic metadata, but lyrics and related videos
-live in a separate track-info endpoint. Use `get_track_info()` after
+The discovery endpoint returns the match. A separate track-info endpoint returns
+the album, label and release year. Use `get_track_info()` after
 identification:
 
 ```python
@@ -78,31 +77,13 @@ identification:
     if rec.track:
         extra = await client.get_track_info(rec.track.key)
         print("Sections:", [s.type for s in extra.sections])
-        print("Related videos:", extra.related_videos)
+        print(extra.metadata_table)
 ```
 
-## Scrape Artist Metadata
+## Artist Metadata
 
-Resolve an artist name from their Shazam ID and fetch Apple Music catalog data.
-
-```python
-import asyncio
-from xazam import ShazamScraper, ShazamTransport
-
-async def main():
-    async with ShazamTransport() as transport:
-        scraper = ShazamScraper(transport)
-        data = await scraper.get_artist_metadata("3996865")
-
-    artists = data.get("results", {}).get("artists", {}).get("data", [])
-    if artists:
-        attr = artists[0]["attributes"]
-        print(f"Name:  {attr['name']}")
-        print(f"Genre: {', '.join(attr.get('genreNames', []))}")
-        print(f"URL:   {attr['url']}")
-
-asyncio.run(main())
-```
+Shazam refuses its artist catalog with `405`. `ShazamScraper.get_artist_metadata()`
+raises `NotImplementedError` and sends no request.
 
 ## Configuration
 
@@ -119,7 +100,8 @@ These control the catalog edition and language tags returned by Shazam.
 
 ## Error Handling
 
-All network errors raise `aiohttp.ClientResponseError`. Wrap calls appropriately:
+Every status that is not `200` raises `aiohttp.ClientResponseError`. An unknown
+track id gives `204`. Wrap calls appropriately:
 
 ```python
 from aiohttp import ClientResponseError
@@ -145,7 +127,7 @@ The repository includes live tests that hit the real API:
 
 ```bash
 export PYSHAZAM_TEST_AUDIO="/path/to/track.mp3"
-pytest tests/test_integration.py -v
+pytest tests/test_integration.py -m live -v
 ```
 
 If `PYSHAZAM_TEST_AUDIO` is not set, the test uses a default path. The test is skipped if the file does not exist.

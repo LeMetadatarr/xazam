@@ -6,7 +6,7 @@
 xazam/
 ├── __init__.py      # Public exports: ShazamClient, ShazamScraper, ShazamTransport, RecognitionResult, Track, ...
 ├── client.py        # ShazamClient — high-level track identification
-├── scraper.py       # ShazamScraper — artist name resolution + catalog search
+├── scraper.py       # ShazamScraper — raises for artist metadata
 ├── transport.py     # ShazamTransport — aiohttp sessions, header generation, request helpers
 └── models.py        # RecognitionResult, Track, and supporting dataclasses
 ```
@@ -47,45 +47,15 @@ Key design decisions:
 - The `timestamp` returned by `shazamio_core` is forwarded verbatim. It is **not** regenerated from `time.time()`.
 - Query-string parameters (`sync`, `webv3`, `sampling`, etc.) are hard-coded to match the current mobile-app contract.
 
-## Data Flow: Artist Metadata Scraping
+## Artist Metadata
 
-```
-Artist ID (e.g. "3996865")
-    |
-    v
-ShazamScraper._resolve_artist_name()
-    |
-    +---> GET https://www.shazam.com/artist/_/{artist_id}
-    +---> Dedicated aiohttp.ClientSession with browser-like headers
-    +---> Extracts name from <title>Name - Shazam</title>
-    |
-    v
-Artist name (e.g. "Metallica")
-    |
-    v
-ShazamScraper.get_artist_metadata()
-    |
-    +---> GET https://www.shazam.com/services/amapi/v1/catalog/{country}/search?term=Metallica&limit=1&types=artists
-    +---> Uses ShazamTransport (mobile-app headers)
-    |
-    v
-Apple Music catalog JSON -> { results: { artists: { data: [...] } } }
-```
-
-Key design decisions:
-
-- The artist page (`shazam.com/artist/_/...`) and the catalog API (`services/amapi/...`) require **different** header personas. The scraper uses a dedicated session for the HTML page and the shared transport for the API.
-- The catalog search endpoint is strict about `User-Agent`. Modern desktop UAs trigger `405`, so the transport only rotates legacy mobile-app UAs.
+Shazam refuses its artist catalog, so `ShazamScraper.get_artist_metadata()`
+raises `NotImplementedError` without a request.
 
 ## Header Strategy
 
-| Endpoint | Required Persona | Rationale |
-|----------|------------------|-----------|
-| `amp.shazam.com/discovery/v5/...` | Mobile app (`X-Shazam-Platform`, legacy UA) | Fingerprinting endpoint expects a native client. |
-| `www.shazam.com/services/amapi/...` | Mobile app (legacy UA) | Rejects modern desktop UAs with `405`. |
-| `www.shazam.com/artist/_/...` | Browser (`Accept: text/html`, generic UA) | HTML page serving. Needs to look like a normal browser. |
-
-`ShazamTransport.common_headers()` returns the mobile-app persona. The scraper overrides this for the HTML step only.
+`ShazamTransport.common_headers()` returns a mobile-app persona for
+`amp.shazam.com`.
 
 ## Transport Lifecycle
 
@@ -100,7 +70,7 @@ On enter it creates an `aiohttp.ClientSession`. On exit it closes it. If used ou
 
 The transport exposes two helpers:
 
-- `request(method, url, headers, **kwargs)`: JSON API wrapper. Raises on non-200.
+- `request(method, url, headers, **kwargs)`: JSON API wrapper. Raises on every status that is not 200.
 - `get_text(url, headers, **kwargs)`: plain-text wrapper for HTML scraping.
 
 ## Models
@@ -119,8 +89,8 @@ for the full field reference.
 
 ## Testing Strategy
 
-- **Live integration tests** (`tests/test_integration.py`) run against the real API with a known audio file and artist ID. `pytest.mark.skipif` skips them when the test audio is absent.
-- **No mocked unit tests yet.** The API is reverse-engineered and may change, so live tests are the primary source of truth. Mock-based unit tests can be added for offline CI if needed.
+- **Live integration tests** (`tests/test_integration.py`) run against the real API with a known audio file and track id. `pytest.mark.skipif` skips them when the test audio is absent.
+- **Offline tests** (`tests/test_offline.py`) replay saved and synthetic replies.
 
 ---
 [← API Reference](api.md) · [Home](README.md) · [Data Products →](dataset.md)

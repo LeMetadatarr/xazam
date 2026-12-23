@@ -6,8 +6,8 @@ This document describes the HTTP endpoints that `xazam` uses. No official API ke
 
 | Host | Purpose |
 |------|---------|
-| `https://amp.shazam.com` | Audio fingerprint recognition (discovery) |
-| `https://www.shazam.com` | Catalog search, charts, artist pages, track info |
+| `https://amp.shazam.com` | Recognition and track info (discovery) |
+| `https://www.shazam.com` | Charts |
 | `https://cdn.shazam.com` | Related tracks / similarities |
 
 ## Common Request Headers
@@ -109,92 +109,14 @@ sync=true&webv3=true&sampling=true&connected=&shazamapiversion=v3&sharehub=true&
 | `location` | optional | Geographic hints. |
 | `tagid` | always | Unique tag/session ID. |
 
-## 2. Catalog Search (Apple Music Proxy)
+## 2. Artist Data
 
-### `GET /services/amapi/v1/catalog/{country}/search`
+Shazam refuses `/services/amapi/v1/catalog/...` with `405`. `xazam` sends no
+request for artist data.
 
-**Full URL**
+## 3. Chart Endpoints
 
-```
-https://www.shazam.com/services/amapi/v1/catalog/{country}/search?term={query}&limit={limit}&offset={offset}&types={types}
-```
-
-**Query parameters**
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `term` | string | required | Search query (URL-encoded). |
-| `limit` | integer | `10` | Max results per type. |
-| `offset` | integer | `0` | Pagination offset. |
-| `types` | string | required | Comma-separated: `artists`, `songs`, `albums`. |
-
-**Response** (`200 OK`)
-
-```json
-{
-  "results": {
-    "artists": {
-      "href": "/v1/catalog/gb/search?...",
-      "next": "/v1/catalog/gb/search?offset=1&...",
-      "data": [
-        {
-          "id": "3996865",
-          "type": "artists",
-          "href": "/v1/catalog/gb/artists/3996865",
-          "attributes": {
-            "name": "Metallica",
-            "genreNames": ["Metal"],
-            "url": "https://music.apple.com/gb/artist/metallica/3996865",
-            "artwork": {...}
-          },
-          "relationships": {
-            "albums": {
-              "data": [{"id": "1571968136", "type": "albums", "href": "..."}]
-            }
-          }
-        }
-      ]
-    },
-    "songs": {...},
-    "albums": {...}
-  }
-}
-```
-
-This endpoint is a thin proxy to Apple Music catalog search. It requires the same mobile-app headers as the recognition endpoint.
-
-## 3. Artist Name Resolution (Web Scraping)
-
-### `GET /artist/_/{artist_id}`
-
-**Full URL**
-
-```
-https://www.shazam.com/artist/_/{artist_id}
-```
-
-**Request headers**
-
-```
-User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
-Accept: text/html
-```
-
-**Response** (`200 OK`): raw HTML.
-
-The artist name is extracted with the regex:
-
-```
-<title>(.*?)\s*-\s*Shazam</title>
-```
-
-Example match:
-
-```html
-<title>Metallica - Shazam</title>
-```
-
-> **Note:** Other URL patterns (`/artist/{id}`, `/artist/{id}/slug`) return `404`. The working canonical form is `/artist/_/{id}`.
+Sections 4 and 5 describe endpoints that `xazam` does not call.
 
 ## 4. Chart Locations
 
@@ -234,15 +156,16 @@ https://www.shazam.com/services/charts/csv/{chart_path}
 
 ## 6. Track Information
 
-### `GET /discovery/v5/{language}/{country}/web/-/track/{track_id}`
+### `GET /discovery/v5/{language}/{country}/iphone/-/track/{track_id}`
 
 **Full URL**
 
 ```
-https://www.shazam.com/discovery/v5/{language}/{country}/web/-/track/{track_id}?shazamapiversion=v3&video=v3
+https://amp.shazam.com/discovery/v5/{language}/{country}/iphone/-/track/{track_id}?shazamapiversion=v3&video=v3
 ```
 
 **Response** (`200 OK`): track metadata in the same schema as the recognition response.
+An unknown id gives `204` with no body.
 
 ## 7. Related / Similar Tracks
 
@@ -263,15 +186,17 @@ The following endpoints used to work but are now shut down by Shazam (returning 
 | Endpoint | Status | Replacement |
 |----------|--------|-------------|
 | `GET /services/count/v2/web/track/{id}` | 404 | None (listening counter removed) |
-| `GET /services/amapi/v1/catalog/{country}/artists/{id}` | 405 | Use catalog `search?types=artists` |
-| `GET /services/amapi/v1/catalog/{country}/artists/{id}/albums` | 405 | Use catalog search |
-| `GET /services/amapi/v1/catalog/{country}/albums/{id}` | 405 | Use catalog search |
+| `GET /services/amapi/v1/catalog/{country}/search` | 405 | None |
+| `GET /services/amapi/v1/catalog/{country}/artists/{id}` | 405 | None |
+| `GET /services/amapi/v1/catalog/{country}/artists/{id}/albums` | 405 | None |
+| `GET /services/amapi/v1/catalog/{country}/albums/{id}` | 405 | None |
 
 ## Error Codes
 
 | HTTP | Meaning | Typical Cause |
 |------|---------|---------------|
 | `200` | OK | Request succeeded. |
+| `204` | No Content | Unknown track id. |
 | `404` | Not Found | Deprecated endpoint or bad artist/track ID. |
 | `405` | Not allowed. | Wrong `User-Agent` (desktop/browser) or wrong method/endpoint. |
 | `429` | Too Many Requests | Rate limit exceeded. Back off. |

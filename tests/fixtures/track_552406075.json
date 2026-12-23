@@ -1,0 +1,69 @@
+{
+ "key": "552406075",
+ "title": "Ale jazz!",
+ "subtitle": "sanah & Vito Bambino",
+ "url": "https://www.shazam.com/track/552406075/ale-jazz",
+ "genres": {
+  "primary": "Pop"
+ },
+ "isrc": "PLA282100002",
+ "images": {
+  "coverart": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/d4/a4/3c/d4a43c80-f475-41c2-125d-97936c928cf8/21UM1IM34355.rgb.jpg/400x400cc.jpg",
+  "coverarthq": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/d4/a4/3c/d4a43c80-f475-41c2-125d-97936c928cf8/21UM1IM34355.rgb.jpg/400x400cc.jpg"
+ },
+ "sections": [
+  {
+   "type": "SONG",
+   "tabname": "Song",
+   "metadata": [
+    {
+     "title": "Album",
+     "text": "Irenka (FINAL Edition)"
+    },
+    {
+     "title": "Label",
+     "text": "Magic Records"
+    },
+    {
+     "title": "Released",
+     "text": "2021"
+    }
+   ]
+  },
+  {
+   "type": "RELATED",
+   "tabname": "Related"
+  }
+ ],
+ "hub": {
+  "type": "APPLEMUSIC",
+  "displayname": "APPLE MUSIC",
+  "actions": [
+   {
+    "name": "apple",
+    "type": "applemusicplay",
+    "id": "1592532241"
+   }
+  ],
+  "providers": [
+   {
+    "type": "SPOTIFY",
+    "caption": "Open in Spotify",
+    "actions": [
+     {
+      "uri": "spotify:search:Ale%20jazz%21%20sanah"
+     }
+    ]
+   },
+   {
+    "type": "DEEZER",
+    "caption": "Open in Deezer",
+    "actions": [
+     {
+      "uri": "deezer-query://www.deezer.com/play?query=%7Btrack%3A%27Ale+jazz%21%27%20artist%3A%27sanah++Vito+Bambino%27%7D"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -6,7 +6,6 @@ import pytest
 from xazam import (
     ShazamClient,
     ShazamTransport,
-    ShazamScraper,
     RecognitionResult,
     Track,
 )
@@ -18,8 +17,6 @@ TEST_AUDIO = os.getenv(
     "PYSHAZAM_TEST_AUDIO",
     "/mnt/hdd16/Library/music/Metallica/Nothing Else Matters (1992)/Metallica - Nothing Else Matters - 01 - Nothing Else Matters.mp3",
 )
-
-TEST_ARTIST_ID = os.getenv("PYSHAZAM_TEST_ARTIST_ID", "3996865")
 
 
 @pytest.fixture
@@ -96,22 +93,12 @@ async def test_get_track_info():
     assert extra.title == rec.track.title
     assert extra.subtitle == rec.track.subtitle
     assert extra.hub.displayname
-    # Sections (lyrics, related, videos) only appear via this endpoint
     assert extra.sections
 
 
-# --------------------------------------------------------------------------- #
-# Scraper
-# --------------------------------------------------------------------------- #
-
 @pytest.mark.asyncio
-async def test_scrape_artist_metadata():
-    """Live integration test: resolve artist name and fetch metadata."""
+async def test_get_track_info_by_id():
     async with ShazamTransport() as transport:
-        scraper = ShazamScraper(transport)
-        result = await scraper.get_artist_metadata(TEST_ARTIST_ID)
+        track = await ShazamClient(transport).get_track_info("552406075")
 
-    assert "error" not in result
-    artists = result.get("results", {}).get("artists", {}).get("data", [])
-    assert len(artists) > 0
-    assert artists[0]["attributes"]["name"] == "Metallica"
+    assert track.title == "Ale jazz!"

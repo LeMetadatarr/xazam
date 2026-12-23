@@ -1,8 +1,13 @@
 """Offline tests of the client, the scraper and the models, on synthetic responses."""
+import json
+import pathlib
+import subprocess
+import sys
+
+import aiohttp
 import pytest
 
 from xazam import RecognitionResult, ShazamClient, ShazamScraper, ShazamTransport, Track
-from xazam import scraper as scraper_module
 
 TRACK = {
     "key": 42, "title": "Nothing Else Matters", "subtitle": "Metallica", "url": "https://www.shazam.com/track/42",
@@ -86,48 +91,82 @@ async def test_get_track_info_reads_the_sections():
     assert track.lyrics == "So close\nno matter how far"
     assert track.metadata_table == {"Album": "Metallica"}
     assert track.related_videos == ["https://youtube.example/v"]
-    assert transport.calls[0][:2] == ("GET", "https://www.shazam.com/discovery/v5/en-US/GB/web/-/track/42?shazamapiversion=v3&video=v3")
+    assert transport.calls[0][:2] == ("GET", "https://amp.shazam.com/discovery/v5/en-US/GB/iphone/-/track/42?shazamapiversion=v3&video=v3")
 
 
-def fake_page(html):
-    """Stands in for aiohttp.ClientSession on the artist page."""
+class Answer:
+    """One saved reply, standing in for an aiohttp response."""
 
-    class Response:
-        status = 200
+    request_info = None
+    history = ()
+    headers = {}
+    reason = ""
 
-        async def text(self):
-            return html
+    def __init__(self, status, body=""):
+        self.status, self.body = status, body
 
-        async def __aenter__(self):
-            return self
+    async def json(self):
+        return json.loads(self.body) if self.body else None
 
-        async def __aexit__(self, *exc):
-            return False
+    async def text(self):
+        return self.body
 
-    class Session(Response):
-        def __init__(self, **kwargs):
-            pass
+    async def __aenter__(self):
+        return self
 
-        def get(self, url):
-            return Response()
+    async def __aexit__(self, *exc):
+        return False
 
-    return Session
+
+class Session:
+    def __init__(self, answer):
+        self.answer, self.urls = answer, []
+
+    def request(self, method, url, **kwargs):
+        self.urls.append(url)
+        return self.answer
+
+    def get(self, url, **kwargs):
+        return self.request("GET", url)
+
+
+def transport_answering(status, body=""):
+    transport = ShazamTransport()
+    transport.session = Session(Answer(status, body))
+    return transport
 
 
 @pytest.mark.asyncio
-async def test_artist_metadata_searches_the_name_from_the_page_title(monkeypatch):
-    monkeypatch.setattr(scraper_module.aiohttp, "ClientSession", fake_page("<title>Metallica - Shazam</title>"))
-    answer = {"results": {"artists": {"data": [{"attributes": {"name": "Metallica"}}]}}}
-    transport = FakeTransport(answer)
+async def test_get_track_info_reads_a_saved_reply():
+    saved = (pathlib.Path(__file__).parent / "fixtures" / "track_552406075.json").read_text()
+    transport = transport_answering(200, saved)
+    track = await ShazamClient(transport).get_track_info("552406075")
 
-    assert await ShazamScraper(transport).get_artist_metadata("3996865") == answer
-    assert "search?term=Metallica&" in transport.calls[0][1]
+    assert transport.session.urls[0].startswith("https://amp.shazam.com/discovery/v5/en-US/GB/iphone/-/track/552406075?")
+    assert (track.title, track.artist) == ("Ale jazz!", "sanah & Vito Bambino")
+    assert track.metadata_table == {"Album": "Irenka (FINAL Edition)", "Label": "Magic Records", "Released": "2021"}
+    assert track.hub.apple_music_id == "1592532241"
 
 
 @pytest.mark.asyncio
-async def test_artist_metadata_without_a_name_is_an_error(monkeypatch):
-    monkeypatch.setattr(scraper_module.aiohttp, "ClientSession", fake_page("<title>Not found</title>"))
-    transport = FakeTransport({})
+@pytest.mark.parametrize("status", [201, 204, 301, 404, 405, 429, 500])
+async def test_a_status_that_is_not_200_raises(status):
+    for call in (lambda t: ShazamClient(t).get_track_info("1"),
+                 lambda t: t.get_text("https://www.shazam.com/", headers={})):
+        with pytest.raises(aiohttp.ClientResponseError) as error:
+            await call(transport_answering(status, "Not allowed" if status != 204 else ""))
+        assert error.value.status == status
 
-    assert await ShazamScraper(transport).get_artist_metadata("0") == {"error": "Could not resolve artist name"}
-    assert transport.calls == []
+
+@pytest.mark.asyncio
+async def test_artist_metadata_is_unavailable_and_sends_nothing():
+    transport = transport_answering(200)
+    with pytest.raises(NotImplementedError, match="artist"):
+        await ShazamScraper(transport).get_artist_metadata("3996865")
+    assert transport.session.urls == []
+
+
+def test_import_leaves_the_root_logger_alone():
+    code = "import logging, xazam; print(len(logging.getLogger().handlers), logging.getLogger().level)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert out.split() == ["0", str(30)]

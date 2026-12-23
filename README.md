@@ -1,12 +1,11 @@
 # xazam
 
-`xazam` is an async Python client for the Shazam API. It uses `shazamio_core` for audio fingerprinting, and adds track identification and artist metadata scraping on top.
+`xazam` is an async Python client for the Shazam API. It uses `shazamio_core` for audio fingerprinting, and adds track identification and track metadata on top.
 
 ## Features
 
 - **Track identification**: send audio bytes and get track metadata back.
-- **Artist metadata scraping**: resolve artist pages and query the Apple Music catalog proxy.
-- **Modular transport**: `ShazamTransport` handles headers and sessions. `ShazamClient` and `ShazamScraper` build on top of it.
+- **Modular transport**: `ShazamTransport` handles headers and sessions. `ShazamClient` builds on top of it.
 
 ## Install
 
@@ -38,7 +37,6 @@ async def main():
         print(f"Cover art: {track.cover_art}")
         print(f"Apple Music: {track.apple_music_url}")
         print(f"Spotify: {track.spotify_uri}")
-        print(f"Lyrics: {track.lyrics[:200]}...")
     else:
         print("No match")
 
@@ -47,13 +45,12 @@ asyncio.run(main())
 
 ### Fetch extra track metadata
 
-After identification, query the track detail endpoint for lyrics, related
-videos, and extended metadata:
+After identification, query the track detail endpoint for the album, label and
+release year:
 
 ```python
     extra = await client.get_track_info(track.key)
     print(extra.metadata_table)   # {'Album': '…', 'Released': '…', 'Label': '…'}
-    print(extra.related_videos)    # ['https://youtube.com/watch?v=…', ...]
 ```
 
 ### Identify a track (legacy raw-dict API)
@@ -66,22 +63,10 @@ compatibility:
     print(result["track"]["title"], "—", result["track"]["subtitle"])
 ```
 
-### Scrape artist metadata
+### Artist metadata
 
-```python
-import asyncio
-from xazam import ShazamScraper, ShazamTransport
-
-async def main():
-    async with ShazamTransport() as transport:
-        scraper = ShazamScraper(transport)
-        data = await scraper.get_artist_metadata("3996865")
-
-    artist = data["results"]["artists"]["data"][0]
-    print(artist["attributes"]["name"])
-
-asyncio.run(main())
-```
+Shazam refuses its artist catalog. `ShazamScraper.get_artist_metadata()` raises
+`NotImplementedError` and sends no request.
 
 ## Tests
 
@@ -90,7 +75,7 @@ an environment variable:
 
 ```bash
 export PYSHAZAM_TEST_AUDIO="/path/to/track.mp3"
-pytest tests/test_integration.py -v
+pytest tests/test_integration.py -m live -v
 ```
 
 ## Architecture
@@ -98,7 +83,7 @@ pytest tests/test_integration.py -v
 | Module | Purpose |
 |--------|---------|
 | `client.py` | `ShazamClient`: high-level track identification |
-| `scraper.py` | `ShazamScraper`: artist name resolution and catalog search |
+| `scraper.py` | `ShazamScraper`: raises for artist metadata, which Shazam refuses |
 | `transport.py` | `ShazamTransport`: aiohttp sessions, headers, request helpers |
 | `models.py` | `RecognitionResult`, `Track`, and supporting dataclasses |
 
@@ -106,7 +91,7 @@ See [docs/architecture.md](docs/architecture.md) for the full data flow.
 
 ## Status
 
-- Artist metadata scraping uses a dedicated web-page session to avoid `405` responses from Shazam's endpoint.
+- Artist metadata is not available.
 - Track identification matches audio through `shazamio_core` fingerprinting.
 
 ## Related projects

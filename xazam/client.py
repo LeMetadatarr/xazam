@@ -65,15 +65,16 @@ class ShazamClient:
     # ------------------------------------------------------------------ #
 
     async def get_track_info(self, track_id: str) -> Track:
-        """Fetch detailed track metadata from Shazam's web endpoint.
+        """Fetch the metadata of one track.
 
-        This hits the same endpoint that Shazam's web player uses, so it
-        returns full sections (lyrics, related videos, metadata, etc.).
+        Raises:
+            aiohttp.ClientResponseError: on any status that is not 200.
+                An unknown id gives 204.
         """
         url = (
-            f"https://www.shazam.com/discovery/v5/"
+            f"https://amp.shazam.com/discovery/v5/"
             f"{self.transport.language}/{self.transport.endpoint_country}/"
-            f"web/-/track/{track_id}?"
+            f"iphone/-/track/{track_id}?"
             f"shazamapiversion=v3&video=v3"
         )
         data = await self.transport.request(

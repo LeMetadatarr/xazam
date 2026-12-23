@@ -5,8 +5,6 @@ import time
 from random import choice
 from typing import Dict, Any, Optional
 
-# Set up logging for debugging real requests
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Mobile-app user agents that Shazam's backend accepts.
@@ -38,6 +36,14 @@ class Device:
     def random(cls) -> str:
         return choice([cls.IPHONE, cls.ANDROID, cls.WEB])
 
+def _require_200(response: aiohttp.ClientResponse) -> None:
+    """Raise on any other status; Shazam answers 204 for an unknown track."""
+    if response.status != 200:
+        raise aiohttp.ClientResponseError(
+            response.request_info, response.history, status=response.status,
+            message=response.reason or "", headers=response.headers)
+
+
 class ShazamTransport:
     def __init__(self, language="en-US", endpoint_country="GB"):
         self.session: Optional[aiohttp.ClientSession] = None
@@ -68,21 +74,15 @@ class ShazamTransport:
         if not self.session:
             self.session = aiohttp.ClientSession() # Create session if not exists
         
-        logger.info(f"Making {method} request to {url} with headers: {headers}")
+        logger.debug("%s %s", method, url)
         async with self.session.request(method, url, headers=headers, **kwargs) as response:
-            logger.info(f"Response status: {response.status}")
-            if response.status != 200:
-                text = await response.text()
-                logger.error(f"Error response ({response.status}): {text}")
-                response.raise_for_status() # Raise an exception for bad status codes
+            logger.debug("%s %s -> %s", method, url, response.status)
+            _require_200(response)
             return await response.json()
 
     async def get_text(self, url: str, headers: Dict[str, str], **kwargs):
         if not self.session:
             self.session = aiohttp.ClientSession() # Create session if not exists
         async with self.session.get(url, headers=headers, **kwargs) as response:
-            if response.status != 200:
-                text = await response.text()
-                logger.error(f"Error response ({response.status}): {text}")
-                response.raise_for_status()
+            _require_200(response)
             return await response.text()
